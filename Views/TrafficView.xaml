@@ -1,0 +1,174 @@
+<UserControl x:Class="USBPeripheralHub.Views.TrafficView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:USBPeripheralHub.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,0">
+            <!-- Header + Mode Badge + Action Buttons -->
+            <Grid Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="分流流量" Style="{StaticResource PageHeading}"/>
+                        <Border x:Name="PillMode" Style="{StaticResource PillBlue}" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TxtModeBadge" Text="未连接" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource PillBlueFg}"/>
+                        </Border>
+                        <TextBlock x:Name="TxtEndpointInfo" Text="" Style="{StaticResource MutedText}" VerticalAlignment="Bottom" Margin="10,0,0,2"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="重置本次" Margin="0,0,8,0" Click="BtnResetSession_Click"/>
+                    <Button Content="连接设置" Style="{StaticResource PrimaryButton}" Click="BtnSettings_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- 4 Traffic KPI Cards -->
+            <UniformGrid Rows="1" Columns="4" Margin="-6,0,-6,12">
+                <ctrl:StudioMetricCard x:Name="CardProxySpd" Margin="6,0" Title="代理实时下载" Value="0 B/s" Subtitle="上传 0 B/s"/>
+                <ctrl:StudioMetricCard x:Name="CardDirectSpd" Margin="6,0" Title="直连实时下载" Value="0 B/s" Subtitle="上传 0 B/s"/>
+                <ctrl:StudioMetricCard x:Name="CardPeriodProxy" Margin="6,0" Title="今日代理总量" Value="0 B" Subtitle="↑ 0 B · ↓ 0 B"/>
+                <ctrl:StudioMetricCard x:Name="CardPeriodDirect" Margin="6,0" Title="今日直连总量" Value="0 B" Subtitle="↑ 0 B · ↓ 0 B"/>
+            </UniformGrid>
+
+            <!-- Period Selector & Split Ratio Bar -->
+            <Border Style="{StaticResource StudioCard}" Padding="16,12" Margin="0,0,0,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,9">
+                        <Border Style="{StaticResource SegCapsule}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RbPerSession" Content="本次会话" GroupName="TPeriod" Style="{StaticResource SegButton}" Checked="Period_Changed"/>
+                                <RadioButton x:Name="RbPerToday" Content="今日" GroupName="TPeriod" IsChecked="True" Style="{StaticResource SegButton}" Checked="Period_Changed"/>
+                                <RadioButton x:Name="RbPerWeek" Content="近 7 天" GroupName="TPeriod" Style="{StaticResource SegButton}" Checked="Period_Changed"/>
+                                <RadioButton x:Name="RbPerAll" Content="累计历史" GroupName="TPeriod" Style="{StaticResource SegButton}" Checked="Period_Changed"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="TxtSplitSummary" Text="代理 0%  ·  直连 0%  ·  总计 0 B" FontSize="12" FontWeight="Medium" Foreground="{DynamicResource TextBody}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <ctrl:SplitRatioBarControl x:Name="SplitBar"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Dual Charts Side-by-Side -->
+            <Grid Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Live Speed Curve -->
+                <Border Grid.Column="0" Style="{StaticResource StudioCard}" Padding="14,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="实时速率曲线" Style="{StaticResource CardTitle}"/>
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentPrimary}" Margin="10,0,4,0"/>
+                                <TextBlock Text="代理" FontSize="11" Foreground="{DynamicResource TextSubMetric}" VerticalAlignment="Center"/>
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentSage}" Margin="8,0,4,0"/>
+                                <TextBlock Text="直连" FontSize="11" Foreground="{DynamicResource AccentSage}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border Style="{StaticResource SegCapsule}" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbSpdDown" Content="下载" GroupName="SpdDir" IsChecked="True" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="SpdDir_Changed"/>
+                                    <RadioButton x:Name="RbSpdUp" Content="上传" GroupName="SpdDir" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="SpdDir_Changed"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <ctrl:LiveSpeedChartControl x:Name="LiveChart" Height="186"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: History Stacked Bars -->
+                <Border Grid.Column="2" Style="{StaticResource StudioCard}" Padding="14,12">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,8">
+                            <TextBlock Text="历史分流统计" Style="{StaticResource CardTitle}" VerticalAlignment="Center"/>
+                            <Border Style="{StaticResource SegCapsule}" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbHistHour" Content="今日 24h" GroupName="HistMode" IsChecked="True" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="HistMode_Changed"/>
+                                    <RadioButton x:Name="RbHistDay" Content="近 14 天" GroupName="HistMode" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="HistMode_Changed"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <ctrl:HistoryBarChartControl x:Name="HistChart" Height="186"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Bottom Panel: Active Connections / Top Entities -->
+            <Border Style="{StaticResource StudioCard}" Padding="14,12">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Border Style="{StaticResource SegCapsule}" HorizontalAlignment="Left">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RbTabConns" Content="活跃连接 (0)" GroupName="TBottomTab" IsChecked="True" Style="{StaticResource SegButton}" Checked="BottomTab_Changed"/>
+                                <RadioButton x:Name="RbTabRank" Content="分流排行统计" GroupName="TBottomTab" Style="{StaticResource SegButton}" Checked="BottomTab_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Active Connections Toolbar -->
+                        <StackPanel x:Name="ConnTools" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Border Style="{StaticResource SegCapsule}" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbConnAll" Content="全部" GroupName="ConnRoute" IsChecked="True" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="ConnFilter_Changed"/>
+                                    <RadioButton x:Name="RbConnProxy" Content="代理" GroupName="ConnRoute" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="ConnFilter_Changed"/>
+                                    <RadioButton x:Name="RbConnDirect" Content="直连" GroupName="ConnRoute" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="ConnFilter_Changed"/>
+                                </StackPanel>
+                            </Border>
+                            <Grid Width="170" Margin="0,0,8,0">
+                                <TextBox x:Name="TxtConnSearch" TextChanged="TxtConnSearch_Changed" ToolTip="过滤进程 / 域名 / 节点"/>
+                                <TextBlock x:Name="TxtConnSearchHint" Text="搜索进程 / 域名 / 节点…" Foreground="{DynamicResource TextMuted}" FontSize="11.5" IsHitTestVisible="False" VerticalAlignment="Center" Margin="9,0,0,0"/>
+                            </Grid>
+                            <Button Content="断开选中连接" Style="{StaticResource DangerButton}" Padding="10,5" FontSize="11.5" Click="BtnCloseConn_Click"/>
+                        </StackPanel>
+
+                        <!-- Top Entities Toolbar -->
+                        <StackPanel x:Name="RankTools" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Border Style="{StaticResource SegCapsule}" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbKindProc" Content="进程" GroupName="RankKind" IsChecked="True" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="RankFilter_Changed"/>
+                                    <RadioButton x:Name="RbKindHost" Content="域名" GroupName="RankKind" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="RankFilter_Changed"/>
+                                    <RadioButton x:Name="RbKindNode" Content="节点" GroupName="RankKind" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="RankFilter_Changed"/>
+                                    <RadioButton x:Name="RbKindGroup" Content="策略组" GroupName="RankKind" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="RankFilter_Changed"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource SegCapsule}">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton x:Name="RbRankToday" Content="今日" GroupName="RankDays" IsChecked="True" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="RankFilter_Changed"/>
+                                    <RadioButton x:Name="RbRankWeek" Content="近 7 天" GroupName="RankDays" Style="{StaticResource SegButton}" Padding="8,3" FontSize="11" Checked="RankFilter_Changed"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Connections DataGrid -->
+                    <DataGrid x:Name="GridConns" Height="220" RowHeight="34">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="分流" Binding="{Binding RouteLabel}" Width="62" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="进程" Binding="{Binding Process}" Width="140"/>
+                            <DataGridTextColumn Header="目标地址" Binding="{Binding TargetDisplay}" Width="1.6*" FontFamily="{StaticResource MonoFont}"/>
+                            <DataGridTextColumn Header="出站节点" Binding="{Binding Outbound}" Width="130"/>
+                            <DataGridTextColumn Header="命中规则" Binding="{Binding Rule}" Width="1.1*"/>
+                            <DataGridTextColumn Header="实时速率" Binding="{Binding SpeedDisplay}" Width="150" FontFamily="{StaticResource MonoFont}"/>
+                            <DataGridTextColumn Header="累计流量" Binding="{Binding TotalDisplay}" Width="96" FontFamily="{StaticResource MonoFont}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Entities Ranking DataGrid -->
+                    <DataGrid x:Name="GridRank" Height="220" RowHeight="34" Visibility="Collapsed">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}" Width="2*" FontWeight="SemiBold"/>
+                            <DataGridTextColumn Header="代理流量" Binding="{Binding ProxyDisplay}" Width="125" FontFamily="{StaticResource MonoFont}"/>
+                            <DataGridTextColumn Header="直连流量" Binding="{Binding DirectDisplay}" Width="125" FontFamily="{StaticResource MonoFont}"/>
+                            <DataGridTextColumn Header="总计流量" Binding="{Binding TotalDisplay}" Width="125" FontFamily="{StaticResource MonoFont}" FontWeight="Bold"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

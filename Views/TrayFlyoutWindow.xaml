@@ -1,0 +1,74 @@
+<Window x:Class="USBPeripheralHub.Views.TrayFlyoutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize"
+        SizeToContent="Height" Width="286"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Border CornerRadius="10"
+            Background="{DynamicResource BgPopup}"
+            BorderBrush="{DynamicResource BorderPopup}"
+            BorderThickness="1"
+            Padding="13,11">
+        <StackPanel>
+            <!-- Top Header -->
+            <Grid Margin="0,0,0,7">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="设备与快捷控制" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button x:Name="BtnOpenMain" Content="设置" Padding="8,2.5" FontSize="10.5" Margin="0,0,5,0" Click="BtnOpenMain_Click"/>
+                    <Button x:Name="BtnExit" Content="退出" Padding="8,2.5" FontSize="10.5" Style="{StaticResource DangerButton}" Click="BtnExit_Click"/>
+                </StackPanel>
+            </Grid>
+
+            <Rectangle Height="1" Fill="{DynamicResource BorderSubtleInner}" Margin="0,0,0,7"/>
+
+            <!-- Battery List -->
+            <StackPanel x:Name="DevicesPanel" Margin="0,0,0,2"/>
+
+            <Rectangle Height="1" Fill="{DynamicResource BorderSubtleInner}" Margin="0,6,0,7"/>
+
+            <!-- Quick Controls (Brightness + DPI) -->
+            <TextBlock Text="快捷调节" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSectionLabel}" Margin="0,0,0,5"/>
+            <StackPanel x:Name="MonitorsPanel" Margin="0,0,0,6"/>
+
+            <Grid x:Name="DpiRow" Margin="0,2,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="DPI" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSectionLabel}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Border Grid.Column="1" Background="{DynamicResource RadioTrackBg}" CornerRadius="7" Padding="2">
+                    <UniformGrid x:Name="DpiButtonsGrid" Rows="1"/>
+                </Border>
+            </Grid>
+
+            <Rectangle Height="1" Fill="{DynamicResource BorderSubtleInner}" Margin="0,7,0,7"/>
+
+            <!-- Live Clash Proxy / Direct Download Speed -->
+            <Grid Margin="0,0,0,5">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="TxtTrafficHeader" Grid.Column="0" Text="分流实时下载" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextSectionLabel}" VerticalAlignment="Center"/>
+                <Button Grid.Column="1" Content="详情 ↗" Padding="4,0" FontSize="10" Foreground="{DynamicResource AccentPrimary}" Background="Transparent" BorderThickness="0" Click="BtnOpenTraffic_Click"/>
+            </Grid>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="6"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="BtnProxySpd" Grid.Column="0" Click="BtnOpenTraffic_Click" Padding="6,4.5" FontSize="10.5" FontWeight="SemiBold"
+                        Foreground="{DynamicResource PillBlueFg}" Background="{DynamicResource PillBlueBg}" BorderBrush="{DynamicResource PillBlueBorder}" Content="代理 ↓ 0 B/s"/>
+                <Button x:Name="BtnDirectSpd" Grid.Column="2" Click="BtnOpenTraffic_Click" Padding="6,4.5" FontSize="10.5" FontWeight="SemiBold"
+                        Foreground="{DynamicResource PillGreenFg}" Background="{DynamicResource PillGreenBg}" BorderBrush="{DynamicResource PillGreenBorder}" Content="直连 ↓ 0 B/s"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

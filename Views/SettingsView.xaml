@@ -1,0 +1,86 @@
+<UserControl x:Class="USBPeripheralHub.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,4,0">
+            <TextBlock Text="软件设置" Style="{StaticResource PageHeading}" Margin="0,0,0,14"/>
+
+            <!-- Keyboard Lighting & Sleep -->
+            <Border Style="{StaticResource StudioCard}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="键盘背光与休眠" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <CheckBox x:Name="ChkAutoRestore" Content="自动恢复键盘背光" IsChecked="True" Margin="0,0,0,12"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="无操作自动熄灯" FontSize="12" Foreground="{DynamicResource TextBody}" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="CmbIdleSleep" Grid.Column="1">
+                            <ComboBoxItem Content="15 秒" Tag="15"/>
+                            <ComboBoxItem Content="30 秒" Tag="30"/>
+                            <ComboBoxItem Content="45 秒" Tag="45"/>
+                            <ComboBoxItem Content="60 秒" Tag="60"/>
+                            <ComboBoxItem Content="120 秒" Tag="120"/>
+                            <ComboBoxItem Content="关闭" Tag="0"/>
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Tray & Polling -->
+            <Border Style="{StaticResource StudioCard}" Margin="0,0,0,12">
+                <StackPanel>
+                    <TextBlock Text="托盘与轮询" Style="{StaticResource CardTitle}" Margin="0,0,0,12"/>
+                    <CheckBox x:Name="ChkMinTray" Content="关闭时最小化到托盘" IsChecked="True" Margin="0,0,0,12"/>
+
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="电量轮询间隔" FontSize="12" Foreground="{DynamicResource TextBody}" VerticalAlignment="Center"/>
+                        <ComboBox x:Name="CmbPollInterval" Grid.Column="1">
+                            <ComboBoxItem Content="60 秒" Tag="60"/>
+                            <ComboBoxItem Content="180 秒" Tag="180"/>
+                            <ComboBoxItem Content="300 秒" Tag="300"/>
+                            <ComboBoxItem Content="600 秒" Tag="600"/>
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="DPI 预设档位" FontSize="12" Foreground="{DynamicResource TextBody}" VerticalAlignment="Center"/>
+                        <TextBox x:Name="TxtDpiPresets" Grid.Column="1" Text="400, 800, 1200, 1600, 2400, 3200" FontFamily="{StaticResource MonoFont}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Data Path & Actions -->
+            <Border Style="{StaticResource StudioCard}" Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="配置目录" Style="{StaticResource CardTitle}"/>
+                        <TextBlock x:Name="TxtDataPath" Style="{StaticResource MutedText}" FontFamily="{StaticResource MonoFont}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="打开目录" Margin="0,0,8,0" Click="BtnOpenDir_Click"/>
+                        <Button Content="保存设置" Style="{StaticResource PrimaryButton}" Click="BtnSave_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock x:Name="TxtSettingsFeedback" Style="{StaticResource MutedText}" HorizontalAlignment="Right"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

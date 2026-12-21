@@ -1,0 +1,95 @@
+<UserControl x:Class="USBPeripheralHub.Views.DevicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:USBPeripheralHub.Controls">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Page Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="设备与电量" Style="{StaticResource PageHeading}"/>
+                <TextBlock x:Name="TxtSubStatus" Text="" Style="{StaticResource MutedText}" VerticalAlignment="Bottom" Margin="10,0,0,2"/>
+            </StackPanel>
+            <Button x:Name="BtnRefresh" Grid.Column="1" Content="刷新外设" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Click="BtnRefresh_Click"/>
+        </Grid>
+
+        <!-- 4 KPI Studio Metric Cards -->
+        <UniformGrid Grid.Row="1" Rows="1" Columns="4" Margin="-6,0,-6,14">
+            <ctrl:StudioMetricCard x:Name="CardTotal" Margin="6,0" Title="已连接外设" Value="0" Subtitle="USB / 无线 HID"/>
+            <ctrl:StudioMetricCard x:Name="CardBatCount" Margin="6,0" Title="无线电量" Value="0" Subtitle="协议遥测"/>
+            <ctrl:StudioMetricCard x:Name="CardPrimaryBat" Margin="6,0" Title="主力无线电量" Value="-" Subtitle="暂无无线设备"/>
+            <ctrl:StudioMetricCard x:Name="CardMacroState" Margin="6,0" Title="软件宏引擎" Value="已暂停" Subtitle="0 个宏规则"/>
+        </UniformGrid>
+
+        <!-- Filter Bar -->
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="230"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource SegCapsule}">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="RbAll" Content="全部" GroupName="DevCat" IsChecked="True" Style="{StaticResource SegButton}" Checked="Filter_Changed"/>
+                    <RadioButton x:Name="RbMouse" Content="鼠标" GroupName="DevCat" Style="{StaticResource SegButton}" Checked="Filter_Changed"/>
+                    <RadioButton x:Name="RbKeyboard" Content="键盘" GroupName="DevCat" Style="{StaticResource SegButton}" Checked="Filter_Changed"/>
+                    <RadioButton x:Name="RbHid" Content="HID" GroupName="DevCat" Style="{StaticResource SegButton}" Checked="Filter_Changed"/>
+                </StackPanel>
+            </Border>
+
+            <TextBox x:Name="TxtSearch" Grid.Column="2" TextChanged="TxtSearch_TextChanged"/>
+            <TextBlock x:Name="TxtSearchHint" Grid.Column="2" Text="搜索设备…" Foreground="{DynamicResource TextMuted}" FontSize="12" IsHitTestVisible="False" VerticalAlignment="Center" Margin="10,0,0,0"/>
+
+            <CheckBox x:Name="ChkVirtual" Grid.Column="4" Content="显示隐藏 HID" VerticalAlignment="Center" Checked="ChkVirtual_Changed" Unchecked="ChkVirtual_Changed"/>
+        </Grid>
+
+        <!-- Borderless Device Table -->
+        <Border Grid.Row="3" Background="{DynamicResource BgCard}" BorderBrush="{DynamicResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="12" Padding="1">
+            <DataGrid x:Name="GridDevices" BorderThickness="0">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="类型" Width="74">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border CornerRadius="4" Padding="7,2" Background="{DynamicResource BgBadge}" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Category}" FontSize="11" FontWeight="Medium" Foreground="{DynamicResource TextBadge}"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="设备名称" Binding="{Binding Name}" Width="1.9*" FontWeight="SemiBold"/>
+                    <DataGridTextColumn Header="连接方式" Binding="{Binding Connection}" Width="1.45*"/>
+                    <DataGridTemplateColumn Header="实时电量" Width="154">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Grid VerticalAlignment="Center">
+                                    <StackPanel Visibility="{Binding HasBatteryVisibility}" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding BatteryLabel}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding BatteryTextBrush}" Margin="0,0,0,3"/>
+                                        <Border Background="{DynamicResource ProgressTrack}" CornerRadius="2" Height="4" Width="126" HorizontalAlignment="Left">
+                                            <Border HorizontalAlignment="Left" CornerRadius="2" Width="{Binding BatteryBarWidth}" Background="{Binding BatteryBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding NoBatteryText}" FontSize="11.5" Foreground="{DynamicResource TextMuted}" VerticalAlignment="Center"
+                                               Visibility="{Binding NoBatteryVisibility}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="协议 / 备注" Binding="{Binding ProtocolOrNote}" Width="1.5*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,2 +1,11 @@
-/dist/
-__pycache__/
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.old
+*.old.*
+*.log
+*.tmp
+Thumbs.db
+.DS_Store

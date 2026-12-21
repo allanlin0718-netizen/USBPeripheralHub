@@ -1,0 +1,29 @@
+<Window x:Class="USBPeripheralHub.Views.TrafficSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Clash / Mihomo 控制器连接设置"
+        Width="440" SizeToContent="Height" WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" Background="{DynamicResource BgPrimary}" Foreground="{DynamicResource TextPrimary}">
+    <StackPanel Margin="20">
+        <TextBlock Text="连接模式" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6"/>
+        <ComboBox x:Name="CmbMode" Margin="0,0,0,12">
+            <ComboBoxItem Content="自动探测" Tag="auto"/>
+            <ComboBoxItem Content="Named Pipe" Tag="pipe"/>
+            <ComboBoxItem Content="HTTP" Tag="http"/>
+        </ComboBox>
+
+        <TextBlock Text="HTTP 地址" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6"/>
+        <TextBox x:Name="TxtUrl" Margin="0,0,0,12" FontFamily="{StaticResource MonoFont}"/>
+
+        <TextBlock Text="Named Pipe 路径" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6"/>
+        <TextBox x:Name="TxtPipe" Margin="0,0,0,12" FontFamily="{StaticResource MonoFont}"/>
+
+        <TextBlock Text="Secret" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,6"/>
+        <TextBox x:Name="TxtSecret" Margin="0,0,0,18" FontFamily="{StaticResource MonoFont}"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="取消" Margin="0,0,10,0" Click="BtnCancel_Click"/>
+            <Button Content="保存并重连" Style="{StaticResource PrimaryButton}" Click="BtnSave_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>
